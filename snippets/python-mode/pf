@@ -1,0 +1,5 @@
+# -*- mode: snippet -*-
+# name: Quick F-String Print
+# key: pf
+# --
+print(f"$1")$0

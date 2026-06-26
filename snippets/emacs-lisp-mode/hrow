@@ -1,0 +1,5 @@
+# -*- mode: snippet -*-
+# name: Create Help Menu Row
+# key: hrow
+# --
+"  [ ${1:Category} ]  ${2:Shortcut}  -->  ${3:Description}\\n"$0

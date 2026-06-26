@@ -1,0 +1,31 @@
+# --- Internal Cache and Package Managers ---
+elpa/
+recentf
+tramp
+auto-save-list/
+.projectile
+.cask/
+dist/
+
+# --- Compiled Files ---
+*.elc
+
+# --- Temporary Lockfiles and Autosaves ---
+*~
+\#*\#
+.\#*
+
+# --- Third-party packages (fetched by install.sh from packages.lock.tsv) ---
+packages/
+
+# --- Personal / machine-local (NEVER commit — these leak your private paths) ---
+personal.el
+.emacs.desktop
+.emacs.desktop.lock
+.cache/
+.font-cache
+.font-size-memory
+.DS_Store
+.claude/
+
+

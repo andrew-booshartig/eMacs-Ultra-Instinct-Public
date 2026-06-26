@@ -1,0 +1,25 @@
+;;; personal.el --- Your machine-local settings  -*- lexical-binding: t; -*-
+;;
+;; Copy this file to  personal.el  (same folder) and edit it.
+;; personal.el is gitignored: it stays on YOUR machine and is never committed,
+;; so your private paths and workspaces are not shared with the repo.
+;;
+;; init.el loads personal.el automatically at the end of startup, if it exists.
+;; Anything here overrides the shipped defaults.
+
+;; Folders shown in the dashboard "Projects" section.
+;; Default (when there is no personal.el) is just the Emacs config folder.
+(setq my/dashboard-projects
+      (list (expand-file-name "~/.config/emacs")
+            ;; (expand-file-name "~/code/my-project")
+            ;; (expand-file-name "~/work/another")
+            ))
+
+;; Where your org files live.
+;; (setq org-directory "~/org/")
+
+;; Any other personal tweaks can go here too, e.g.:
+;; (setq user-full-name "Your Name")
+
+(provide 'personal)
+;;; personal.el.example ends here
