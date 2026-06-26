@@ -50,6 +50,15 @@ echo
 echo "Done: $ok package(s) ready${fail:+, $fail failed}."
 [ "$fail" -eq 0 ] || { echo "Some packages failed — re-run ./install.sh to retry."; exit 1; }
 
+# drag-stuff is loaded as source and its (eval-when-compile (require 'cl)) fires
+# at startup, printing "Package cl is deprecated". Byte-compiling it makes that
+# happen at compile time only, so startup stays clean. Harmless if emacs absent.
+if [ -d "$DEST/drag-stuff" ] && command -v emacs >/dev/null; then
+  echo "⚙ byte-compiling drag-stuff (silences the cl deprecation notice)"
+  emacs -Q --batch -L "$DEST/drag-stuff" \
+        -f batch-byte-compile "$DEST/drag-stuff/drag-stuff.el" 2>/dev/null || true
+fi
+
 cat <<'NOTE'
 
 Next:
