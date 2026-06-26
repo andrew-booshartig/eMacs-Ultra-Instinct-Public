@@ -5,10 +5,13 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-DEST="packages"
+# packages/ lives here for a consumer's clone, or one level up for the author
+# (whose live packages sit in the parent ~/.config/emacs).
+if   [ -d "packages" ];    then DEST="packages"
+elif [ -d "../packages" ]; then DEST="../packages"
+else echo "No packages/ directory found (looked here and in ..)."; exit 1
+fi
 OUT="packages.lock.tsv"
-
-[ -d "$DEST" ] || { echo "No $DEST/ directory found."; exit 1; }
 
 tmp="$(mktemp)"
 for d in "$DEST"/*/; do
