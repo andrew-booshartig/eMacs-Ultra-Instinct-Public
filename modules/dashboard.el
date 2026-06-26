@@ -179,6 +179,12 @@ rows are added or removed."
     (define-key map (kbd "<backtab>") #'my/dashboard-prev)
     (define-key map (kbd "RET")       #'push-button)
     (define-key map (kbd "<f4>")      #'my/toggle-fixed-sidebar)
+    ;; Window focus with C-<arrow> works here too, despite Emacs state — so you
+    ;; can C-<right> straight from the dashboard into the F4 file explorer.
+    (define-key map (kbd "C-<left>")  #'windmove-left)
+    (define-key map (kbd "C-<right>") #'windmove-right)
+    (define-key map (kbd "C-<up>")    #'windmove-up)
+    (define-key map (kbd "C-<down>")  #'windmove-down)
     map)
   "Keymap for `my/dashboard-mode'.")
 

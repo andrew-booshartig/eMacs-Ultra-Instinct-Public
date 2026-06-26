@@ -28,25 +28,26 @@
 ;; SECTION 2: LOAD PATH DECLARATIONS
 ;; ────────────────────────────────────────
 
-(add-to-list 'load-path "~/.config/emacs/packages/evil")
-(add-to-list 'load-path "~/.config/emacs/packages/yasnippet")
-(add-to-list 'load-path "~/.config/emacs/packages/tokyo-night")
-(add-to-list 'load-path "~/.config/emacs/packages/vterm")
-(add-to-list 'load-path "~/.config/emacs/packages/dash")
-(add-to-list 'load-path "~/.config/emacs/packages/s")
-(add-to-list 'load-path "~/.config/emacs/packages/f")
-(add-to-list 'load-path "~/.config/emacs/packages/ht")
-(add-to-list 'load-path "~/.config/emacs/packages/hydra")
-(add-to-list 'load-path "~/.config/emacs/packages/pfuture")
-(add-to-list 'load-path "~/.config/emacs/packages/treemacs/src/elisp")
-(add-to-list 'load-path "~/.config/emacs/packages/consult")
-(add-to-list 'load-path "~/.config/emacs/packages/vertico")
-(add-to-list 'load-path "~/.config/emacs/packages/company-mode")
-(add-to-list 'load-path "~/.config/emacs/packages/drag-stuff")
-(add-to-list 'load-path "~/.config/emacs/modules")
-(add-to-list 'load-path "~/.config/emacs/packages/olivetti")
-(add-to-list 'load-path "~/.config/emacs/packages/org-modern")
-(add-to-list 'custom-theme-load-path "~/.config/emacs/packages/tokyo-night")
+(require 'package)
+;; Installed packages live in elpa/ (gitignored), fetched from MELPA on first run.
+(setq package-user-dir (expand-file-name "elpa" user-emacs-directory))
+(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+(package-initialize)
+(unless package-archive-contents (package-refresh-contents))
+
+;; use-package is built into Emacs 29+. Auto-install everything from MELPA.
+(require 'use-package)
+(setq use-package-always-ensure t)
+
+;; Local feature modules (dashboard, fonts, notes, …) still load from here.
+(add-to-list 'load-path (expand-file-name "modules" user-emacs-directory))
+
+;; which-key: shows available keybindings as you type (built into Emacs 30).
+(use-package which-key :ensure nil :config (which-key-mode 1))
+
+;; Pulled in by feature modules — installed now, loaded on demand.
+(use-package olivetti :defer t)
+(use-package org-modern :defer t)
 
 ;; ────────────────────────────────────────
 ;; SECTION 3: EVIL MODE
@@ -56,7 +57,7 @@
 (setq evil-want-keybinding nil)
 (setq evil-want-integration t)
 
-(require 'evil)
+(use-package evil)
 (evil-mode 1)
 
 ;; Force Evil into Elisp buffers
@@ -72,7 +73,13 @@
 ;; SECTION 4: THEME & VISUALS
 ;; ────────────────────────────────────────
 
-(require 'tokyo-night-theme)
+;; tokyo-night isn't on MELPA — install it from GitHub via package-vc.
+;; NOTE: package-vc registers it under the REPO name (tokyo-night-emacs), so the
+;; guard must check that name — otherwise it re-installs and blocks startup with
+;; an "Overwrite previous checkout?" prompt on every launch.
+(unless (package-installed-p 'tokyo-night-emacs)
+  (package-vc-install "https://github.com/bbatsov/tokyo-night-emacs"))
+(use-package tokyo-night-theme :ensure nil)
 (load-theme 'tokyo-night t)
 
 ;; Window dividers
@@ -83,12 +90,16 @@
 
 ;; Face overrides
 (custom-set-faces
- '(window-divider             ((t (:foreground "#0E5352" :background "#8945AD"))))
+ ;; custom-set-faces was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ '(mode-line ((t (:background "#14334A" :foreground "#A8B1D6" :box nil))))
+ '(mode-line-inactive ((t (:background "#3E425C" :foreground "#A8B1D6" :box nil))))
+ '(vertical-border ((t (:foreground "#8945AD" :background "#8945AD"))))
+ '(window-divider ((t (:foreground "#0E5352" :background "#8945AD"))))
  '(window-divider-first-pixel ((t (:foreground "#8945AD"))))
- '(window-divider-last-pixel  ((t (:foreground "#8945AD"))))
- '(vertical-border            ((t (:foreground "#8945AD" :background "#8945AD"))))
- '(mode-line          ((t (:background "#14334A" :foreground "#A8B1D6" :box nil))))
- '(mode-line-inactive ((t (:background "#3E425C" :foreground "#A8B1D6" :box nil)))))
+ '(window-divider-last-pixel ((t (:foreground "#8945AD")))))
 
 ;; ────────────────────────────────────────
 ;; SECTION 5: SCROLLING & LINE WRAPPING
@@ -135,12 +146,12 @@
 ;; ────────────────────────────────────────
 
 ;; Yasnippet: your personal snippets only
-(require 'yasnippet)
+(use-package yasnippet)
 (setq yas-snippet-dirs '("~/.config/emacs/snippets"))
 (yas-global-mode 1)
 
 ;; Company: snippets + single-word suggestions only
-(require 'company)
+(use-package company)
 (setq company-idle-delay 0.2
       company-minimum-prefix-length 1
       company-tooltip-align-annotations t
@@ -159,10 +170,22 @@
 ;; SECTION 9: MINIBUFFER — VERTICO + CONSULT
 ;; ────────────────────────────────────────
 
-(require 'vertico)
+(use-package vertico)
 (vertico-mode 1)
 
-(require 'consult)
+(use-package consult)
+
+;; ────────────────────────────────────────
+;; SECTION 9b: GIT — MAGIT
+;; ────────────────────────────────────────
+;; The visual Git UI: stage hunks, commit, push, branch, view logs — all
+;; interactively. Loads on first use. SPC g g opens the status buffer.
+(use-package magit
+  :commands (magit-status magit-dispatch magit-blame magit-log-current))
+(with-eval-after-load 'evil
+  (define-key evil-normal-state-map (kbd "SPC g g") #'magit-status)
+  (define-key evil-normal-state-map (kbd "SPC g l") #'magit-log-current)
+  (define-key evil-normal-state-map (kbd "SPC g b") #'magit-blame))
 
 ;; ────────────────────────────────────────
 ;; SECTION 10: YASNIPPET TAB ROUTER (INSERT MODE)
@@ -194,8 +217,20 @@
   (defun my/insert-select-up    () (interactive) (unless (region-active-p) (set-mark (point))) (previous-line 1))
   (defun my/insert-select-down  () (interactive) (unless (region-active-p) (set-mark (point))) (next-line 1))
 
-  (defun my/insert-clear-and-right () (interactive) (deactivate-mark) (forward-char 1))
-  (defun my/insert-clear-and-left  () (interactive) (deactivate-mark) (backward-char 1))
+  (defun my/insert-clear-and-right ()
+    "With a selection active, collapse to its END (deselect, cursor at the
+right edge). Otherwise move right one char."
+    (interactive)
+    (if (region-active-p)
+        (let ((end (region-end))) (deactivate-mark) (goto-char end))
+      (forward-char 1)))
+  (defun my/insert-clear-and-left ()
+    "With a selection active, collapse to its BEGINNING (deselect, cursor at
+the left edge). Otherwise move left one char."
+    (interactive)
+    (if (region-active-p)
+        (let ((beg (region-beginning))) (deactivate-mark) (goto-char beg))
+      (backward-char 1)))
   (defun my/insert-clear-and-up    () (interactive) (deactivate-mark) (previous-line 1))
   (defun my/insert-clear-and-down  () (interactive) (deactivate-mark) (next-line 1))
 
@@ -232,7 +267,8 @@
   (define-key evil-insert-state-map (kbd "M-S-<right>") #'my/insert-select-opt-right)
   (define-key evil-insert-state-map (kbd "M-S-<left>")  #'my/insert-select-opt-left)
 
-  ;; Level 3
+  ;; Level 3 — block (sexp) jump/select stays on C-<arrow> in INSERT mode.
+  ;; (In normal mode, C-<arrow> hops windows instead — see Section 13.)
   (define-key evil-insert-state-map (kbd "C-<right>")   #'my/insert-jump-sexp-right)
   (define-key evil-insert-state-map (kbd "C-<left>")    #'my/insert-jump-sexp-left)
   (define-key evil-insert-state-map (kbd "C-S-<right>") #'my/insert-select-ctrl-right)
@@ -246,7 +282,7 @@
 ;; SECTION 12: LINE DRAGGING (drag-stuff)
 ;; ────────────────────────────────────────
 
-(require 'drag-stuff)
+(use-package drag-stuff)
 
 (with-eval-after-load 'evil
   (define-key evil-insert-state-map (kbd "C-s-<up>")   #'drag-stuff-up)
@@ -275,11 +311,16 @@
   (define-key evil-normal-state-map (kbd "SPC r i") #'my/run-interactive)
   (define-key evil-normal-state-map (kbd "SPC o t") #'my/toggle-vterm-drawer))
 
-;; Window focus via Ctrl + Arrow (normal mode)
-(define-key evil-normal-state-map (kbd "C-<left>")  #'windmove-left)
-(define-key evil-normal-state-map (kbd "C-<right>") #'windmove-right)
-(define-key evil-normal-state-map (kbd "C-<up>")    #'windmove-up)
-(define-key evil-normal-state-map (kbd "C-<down>")  #'windmove-down)
+;; Window focus via Ctrl+Arrow — global + normal + terminal, so you can hop
+;; between treemacs, the terminal, and your buffers from anywhere.
+(dolist (b '(("C-<left>" . windmove-left) ("C-<right>" . windmove-right)
+             ("C-<up>" . windmove-up)     ("C-<down>" . windmove-down)))
+  (global-set-key (kbd (car b)) (cdr b))
+  (define-key evil-normal-state-map (kbd (car b)) (cdr b)))
+(with-eval-after-load 'vterm
+  (dolist (b '(("C-<left>" . windmove-left) ("C-<right>" . windmove-right)
+               ("C-<up>" . windmove-up)     ("C-<down>" . windmove-down)))
+    (define-key vterm-mode-map (kbd (car b)) (cdr b))))
 
 
 ;; ────────────────────────────────────────
@@ -331,7 +372,7 @@ Evil's own default behavior — this command is not bound there."
 ;; SECTION 14: VTERM RUNNER
 ;; ────────────────────────────────────────
 
-(require 'vterm)
+(use-package vterm :defer t :commands (vterm))
 
 (defun my/run-current-file-in-vterm (interactive-mode)
   "Save and execute the current buffer in a horizontal vterm split."
@@ -454,7 +495,7 @@ Evil's own default behavior — this command is not bound there."
 ;; SECTION 17: TREEMACS SIDEBAR
 ;; ────────────────────────────────────────
 
-(require 'treemacs)
+(use-package treemacs)
 
 (with-eval-after-load 'treemacs
   (setq treemacs-position          'right
@@ -513,3 +554,12 @@ Evil's own default behavior — this command is not bound there."
 (let ((personal (expand-file-name "personal.el" user-emacs-directory)))
   (when (file-exists-p personal)
     (load personal nil 'nomessage)))
+(custom-set-variables
+ ;; custom-set-variables was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ '(package-selected-packages nil)
+ '(package-vc-selected-packages
+   '((tokyo-night-emacs :vc-backend Git :url
+			"https://github.com/bbatsov/tokyo-night-emacs"))))
