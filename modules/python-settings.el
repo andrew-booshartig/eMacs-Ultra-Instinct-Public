@@ -1,32 +1,62 @@
-;; ========================================================================
-;; ANDREW'S ISOLATED PYTHON WORKSPACE CONFIGURATION MODULE
-;; ========================================================================
+;;; python-settings.el --- Python workspace tweaks  -*- lexical-binding: t; -*-
+;;; Commentary:
+;; Strict 4-space indentation plus small Python conveniences — POWER `g l' / `g d'
+;; generate list/dict scaffolding.
+;;; Code:
+
+(defun my/python-disable-tabs ()
+  "Use spaces for indentation in Python buffers."
+  (setq indent-tabs-mode nil))
+
+(defun my/python-clean-trailing-whitespace ()
+  "Strip trailing whitespace from lines that have CONTENT, but never from
+whitespace-only lines.  An in-progress indent — an empty, indented line you just
+opened with RET — is therefore never swallowed by an idle/auto save, no matter
+where the cursor is.  (Idle auto-save goes global the moment any Org buffer turns
+on `auto-save-visited-mode', so this has to be cursor-independent.)"
+  (save-excursion
+    (save-restriction
+      (widen)
+      (goto-char (point-min))
+      (while (re-search-forward "[^ \t\n]\\([ \t]+\\)$" nil t)
+        (delete-region (match-beginning 1) (match-end 1))))))
+
+(defun my/python-delete-trailing-whitespace-on-save ()
+  "Install the content-only trailing-whitespace cleaner on save (buffer-local)."
+  (add-hook 'before-save-hook #'my/python-clean-trailing-whitespace nil t))
 
 (with-eval-after-load 'python
-  ;; 1. CORE INDENTATION LOCK (FORCES STRICT 4 SPACES ALWAYS)
+  ;; 1. GLOBAL FALLBACKS
   (setq-default python-indent-offset 4
                 tab-width 4
                 indent-tabs-mode nil
                 backward-delete-char-untabify-method 'hungry)
-  
-  (setq-local python-indent-offset 4
-              tab-width 4)
-  
-  ;; Force Emacs to translate raw tab key characters into real physical spaces
-  (setq indent-tabs-mode nil)
-  (add-hook 'python-mode-hook (lambda () (setq indent-tabs-mode nil)))
 
   ;; 2. PREVENT FLOATING GHOST INTERPRETERS
   (setq python-shell-interpreter-interactive-arg "-i"
         python-shell-completion-native-enable nil)
+  (setq-default fill-column 79)
 
-  ;; 3. AUTO-TRIM WHITE SPACE ON SAVE
+  ;; 3. THE HARDENED BUFFER HOOK
   (add-hook 'python-mode-hook
-            (lambda () (add-hook 'before-save-hook #'delete-trailing-whitespace nil t)))
+            (lambda ()
+              ;; Kill the engine's habit of guessing indentation on syntax errors
+              (setq-local python-indent-guess-indent-offset nil)
+              
+              ;; Explicitly lock down buffer-local spacing values
+              (setq-local python-indent-offset 4)
+              (setq-local tab-width 4)
+              (setq-local indent-tabs-mode nil)
+              
+              ;; Bind your existing utility functions cleanly
+              (my/python-disable-tabs)
+              (my/python-delete-trailing-whitespace-on-save)
+              (display-fill-column-indicator-mode))))
 
+  
   ;; 4. VISUAL RULER FOR PEP8 COMPLIANCE
   (add-hook 'python-mode-hook #'display-fill-column-indicator-mode)
-  (setq-default fill-column 79))
+  (setq-default fill-column 79)
 
 ;; ========================================================================
 ;; NATIVE VIM LIST GENERATOR LOGIC CORE
@@ -55,7 +85,7 @@
       (forward-char 1))
 
     (yas-expand-snippet snippet-string)
-    (evil-insert-state 1)))
+    (when (fboundp 'ultra-power-mode) (ultra-power-mode -1))))  ; drop to EDIT to fill fields
 
 ;; ========================================================================
 ;; NATIVE VIM PYTHON DICTIONARY GENERATOR LOGIC CORE
@@ -89,17 +119,11 @@
       (forward-char 1))
 
     (yas-expand-snippet snippet-string)
-    (evil-insert-state 1)))
+    (when (fboundp 'ultra-power-mode) (ultra-power-mode -1))))  ; drop to EDIT to fill fields
 
 ;; ========================================================================
-;; SAFE INITIALIZATION: LOCK EVIL MAPPINGS BEHIND BOOT HOOK
+;; KEYBINDINGS  (g l / g d are bound in ultra-keybindings.el's POWER map)
 ;; ========================================================================
-(with-eval-after-load 'evil
-  (evil-declare-change-repeat #'my/generate-python-list)
-  (evil-declare-change-repeat #'my/generate-python-dict)
-
-  ;; High-speed normal mode multiplier mappings using the clean 'g' prefix
-  (define-key evil-normal-state-map (kbd "g l") #'my/generate-python-list)
-  (define-key evil-normal-state-map (kbd "g d") #'my/generate-python-dict))
+;; g l / g d (POWER mode) are bound in ultra-keybindings.el.
 
 (provide 'python-settings)

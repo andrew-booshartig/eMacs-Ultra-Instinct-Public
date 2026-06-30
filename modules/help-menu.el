@@ -1,6 +1,7 @@
-;; ========================================================================
-;; ANDREW'S CUSTOM FLOATING HELP CHEATSHEETS & REFERENCE MENUS
-;; ========================================================================
+;;; help-menu.el --- Floating keybinding cheatsheet popup  -*- lexical-binding: t; -*-
+;;; Commentary:
+;; A toggleable floating reference card of shortcuts, bound globally to s-<f1>.
+;;; Code:
 
 (defun my/show-shortcuts-popup ()
   "Instantly toggle the isolated workspace shortcuts reference card on and off globally."
@@ -42,9 +43,12 @@
           (special-mode))
         (pop-to-buffer buf '((display-buffer-below-selected)))))))
 
-;; Safe Keyboard Mappings (Locks them behind Evil's boot cycle)
-(with-eval-after-load 'evil
-  (define-key evil-normal-state-map (kbd "s-<f1>") #'my/show-shortcuts-popup)
-  (global-set-key (kbd "s-<f1>") #'my/show-shortcuts-popup))
+;; s-<f1> shows the shortcuts popup.
+(global-set-key (kbd "s-<f1>") #'my/show-shortcuts-popup)
+
+(defun my/open-guide ()
+  "Open the Ultra Instinct user guide (docs/guide.org)."
+  (interactive)
+  (find-file (expand-file-name "docs/guide.org" user-emacs-directory)))
 
 (provide 'help-menu)

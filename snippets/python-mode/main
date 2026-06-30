@@ -1,6 +1,6 @@
 # -*- mode: snippet -*-
 # name: Main Guard
-# key: main
+# key: __main__
 # --
 if __name__ == '__main__':
     $0

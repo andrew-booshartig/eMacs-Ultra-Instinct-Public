@@ -8,7 +8,7 @@ by an installer rather than vendored into the repo.
 ## Install
 
 ```sh
-git clone https://github.com/andrew-booshartig/Andrews-Emacs-Config2.git ~/.config/emacs
+git clone https://github.com/andrew-booshartig/eMacs-Ultra-Instinct-Public.git ~/.config/emacs
 cd ~/.config/emacs
 ./install.sh
 ```

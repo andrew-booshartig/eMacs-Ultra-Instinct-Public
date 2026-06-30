@@ -1,22 +1,26 @@
-;; -*- lexical-binding: t; -*-
-;; ========================================================================
-;; MODULE: GLOBAL FONTS WITH GRAPHICAL FRAME PERSISTENCE
-;; ========================================================================
+;;; fonts.el --- Global font scaling with frame persistence  -*- lexical-binding: t; -*-
+;;; Commentary:
+;; Persistent global font size — s-= / s-- / s-0 to grow / shrink / reset, with
+;; the chosen size remembered across restarts.
+;;; Code:
 
 ;; 👥 USER CONFIGURATION LAYER (Uncomment exactly ONE font block to activate it)
 
-;; --- Option A: JetBrains Mono (The Modern Programming Standard) -----------
-(defvar user-font-family "JetBrains Mono")
-(defvar user-font-size-default 130)   ; Factory default if no cache file exists
+;; ========================================================
+;; MASTER FONT SIZE CONFIGURATION
+;; =======================================================
+(defvar user-font-size-default 140) ; Set your size once right here
 
-;; --- Option B: Fira Code (The Ligature King) -----------------------------
-;; (defvar user-font-family "Fira Code")
-;; (defvar user-font-size-default 130)
-
-;; --- Option C: SF Pro Mono / Geist Mono (Sleek Mac Aesthetics) ----------
-;; (defvar user-font-family "Geist Mono")
-;; (defvar user-font-size-default 130)
-
+;; ========================================================================
+;; FONT STYLE SELECTION (Uncomment exactly ONE line below to choose style)
+;; ========================================================================
+;; (defvar user-font-family "JetBrains Mono")   ; Modern Narrow Standard
+;; (defvar user-font-family "Fira Code")        ; The Ligature King
+;; (defvar user-font-family "Geist Mono")       ; Sleek Mac Aesthetic
+(defvar user-font-family "Hack")                 ; Highly-legible balanced grid
+;; (defvar user-font-family "IBM Plex Mono")    ; Maximum Space & Mechanical Clarity
+;; (defvar user-font-family "Source Code Pro")  ; Wide Footprint & Extra Breathing Room
+;; (defvar user-font-family "Monaspace Neon")   ; GitHub Texture-Healing Grid
 
 ;; ────────────────────────────────────────────────────────────
 ;; SESSION ATOMIC DISK CACHE LOGIC (Do Not Touch)

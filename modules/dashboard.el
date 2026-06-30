@@ -106,7 +106,7 @@
     (my/dashboard--center (propertize "λ  A N D R E W ' S   E M A C S  λ"
                                       'face 'my/dashboard-banner)))
   (insert "\n")
-  (my/dashboard--center (propertize "tokyo-night · evil · vertico · yasnippet"
+  (my/dashboard--center (propertize "tokyo-night · ultra-instinct · vertico · yasnippet"
                                     'face 'my/dashboard-desc))
   (insert "\n"))
 
@@ -232,9 +232,7 @@ rows are added or removed."
 ;; Emacs state so single keys navigate the dashboard itself.
 (setq initial-buffer-choice #'my/dashboard-buffer)
 
-(with-eval-after-load 'evil
-  (evil-set-initial-state 'my/dashboard-mode 'emacs)
-  (define-key evil-normal-state-map (kbd "SPC b h") #'my/dashboard-open)
-  (define-key evil-normal-state-map (kbd "SPC d")   #'my/dashboard-open))
+;; SPC b h / SPC d (open dashboard) are bound in ultra-keybindings.el's POWER
+;; leader. my/dashboard-mode is read-only, so Ultra Instinct leaves it alone.
 
 (provide 'dashboard)
